@@ -4,6 +4,8 @@
 
 Browse and tidy the movie and TV library on your NAS, from Windows or straight from an Android phone (no PC or media server needed).
 
+![Library](docs/library.jpg)
+
 ## What it does
 - **Library:** every movie and TV series once, with TMDB posters, ratings, genres. Search, filters (watched, new, 4K, Bulgarian audio/subtitles…), sort, *Surprise me*.
 - **Watched marks**, shared between the Windows app and the phone (a small file in your movie folder).
@@ -15,6 +17,16 @@ Browse and tidy the movie and TV library on your NAS, from Windows or straight f
 - Two looks (Classic and Archive), each light and dark.
 
 **Safety:** nothing is ever deleted or overwritten. Files are only renamed or moved, and every batch can be undone.
+
+## Screenshots
+Four looks: Classic and Archive, each dark and light.
+
+![Classic and Archive looks, dark and light](docs/looks.jpg)
+
+Organize (clean names, preview first) and Duplicates (keep the best copy, move the rest):
+
+![Organize](docs/organize.png)
+![Duplicates](docs/duplicates.png)
 
 ## Download
 Go to [Releases](../../releases) and get:
