@@ -28,8 +28,8 @@ Go to [Releases](../../releases) and get:
 Works with old SMB1 NAS boxes too (e.g. ZyXEL NSA325), as well as SMB2.
 
 ## Build it yourself
-Everything is built by GitHub Actions (`.github/workflows/build.yml`): the Windows exe and a signed Android apk. A tag `v*` attaches both to a release.
-For your own signed apk add repository secrets `ANDROID_KEYSTORE` (base64 PKCS12, alias `vo`) and `ANDROID_KEY_PASSWORD`; without them a temporary key is used.
+Fork the repo and GitHub Actions builds everything (`.github/workflows/build.yml`): the Windows exe and an Android apk, as downloadable artifacts of each run. No keys or secrets are needed.
+The apk is signed with a temporary key unless you add your own (repository secrets `ANDROID_KEYSTORE`, base64 PKCS12 with alias `vo`, and `ANDROID_KEY_PASSWORD`). With a temporary key each build is a new signature, so to update the app on your phone you uninstall the old one first; with your own key updates install over it.
 
 Layout: `core/` (Rust, no UI, tests: `cargo test -p vo-core`), `src-tauri/` (Tauri 2 app, Windows + Android), `android/NasPlugin.kt` (SMB via jcifs-ng), `ui/` (plain HTML/CSS/JS).
 
