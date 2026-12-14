@@ -1,5 +1,7 @@
 # NAS Video Organizer
 
+[![Downloads](https://img.shields.io/github/downloads/VST007/nas-video-organizer/total)](https://github.com/VST007/nas-video-organizer/releases) [![Latest release](https://img.shields.io/github/v/release/VST007/nas-video-organizer)](https://github.com/VST007/nas-video-organizer/releases/latest)
+
 Browse and tidy the movie and TV library on your NAS, from Windows or straight from an Android phone (no PC or media server needed).
 
 ## What it does
