@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Video Organizer</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="pin" id="pin">
+<header class="banner">
+  <div class="brand"><h1>Video Organizer</h1><span class="desk">Tidy your movie folder and spot the copies you don’t need. Everything stays on your computer.</span><span class="andr">Your movie library on the NAS.</span></div>
+  <div class="banner-btns">
+    <button class="btn ghost" id="lookBtn" type="button" aria-label="Switch style: Classic or Archive"></button>
+    <button class="btn ghost" id="themeBtn" type="button" aria-label="Switch light or dark theme"></button>
+    <button class="btn ghost" id="helpBtn" type="button">Help</button>
+    <button class="btn ghost" id="settingsBtn" type="button">Settings</button>
+  </div>
+</header>
+  <div class="bar">
+    <button class="pill on" id="tabLib" type="button">Library</button>
+    <button class="pill" id="tabDup" type="button">Duplicates</button>
+    <button class="pill" id="tabOrg" type="button">Organize</button>
+    <button class="pill" id="tabJunk" type="button">Clean up</button>
+    <span class="path" id="path"></span>
+    <button class="btn out" id="rescanBtn" type="button">Rescan</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div id="notice" class="notice" hidden></div>
+</div>
+<main>
+  <section id="libView">
+  <div class="pin2">
+  <div class="bar">
+    <input id="search" type="search" placeholder="Search movies" aria-label="Search movies">
+    <select id="kind" aria-label="Movies or TV">
+      <option value="all">Movies and TV</option><option value="movie">Movies</option><option value="tv">TV series</option>
+    </select>
+    <select id="genre" aria-label="Genre"><option value="">All genres</option></select>
+    <select id="seen" aria-label="Watched">
+      <option value="all">Watched or not</option><option value="no">Not watched</option><option value="yes">Watched</option>
+    </select>
+    <select id="filter" aria-label="Filter">
+      <option value="all">Everything</option><option value="new">New (last 14 days)</option><option value="bg">Has BG subs</option>
+      <option value="nobg">No BG subs</option><option value="4k">4K only</option><option value="dup">Has copies</option>
+    </select>
+    <select id="sort" aria-label="Sort">
+      <option value="title">Title A–Z</option><option value="added">Recently added</option><option value="year">Year, newest</option>
+      <option value="release">Release date, newest</option><option value="long">Longest first</option><option value="short">Shortest first</option>
+      <option value="size">Largest first</option>
+    </select>
+    <button class="btn out" id="surprise" type="button">Surprise me</button>
+    <label class="size">Poster size <input id="zoom" type="range" min="110" max="260" value="150"></label>
+  </div>
+  </div>
+  <div id="grid" class="grid"></div>
+  </section>
+  <section id="dupView" hidden>
+  <div class="pin2">
+    <div class="bar">
+      <select id="dPrefer" aria-label="Which copy to keep">
+        <option value="best">Keep the best quality (4K first)</option><option value="1080">Keep 1080p when there is one</option>
+      </select>
+      <button class="btn out" id="dFind" type="button">Find duplicates</button>
+      <button class="btn" id="dMove" type="button" disabled>Move extra copies</button>
+      <button class="btn out" id="dUndo" type="button" disabled>Undo last move</button>
+      <span class="count" id="dCount"></span>
+    </div>
+    <p class="hint">Copies of the same movie and year. Pick the copy to <b>keep</b>; the others are moved to the <i>_Duplicates</i> folder inside your movie folder. Nothing is deleted, and Undo moves them back.</p>
+  </div>
+    <div id="dList"></div>
+  </section>
+  <section id="orgView" hidden>
+  <div class="pin2">
+    <div class="bar opts">
+      <label data-tip="Movies lying directly in your movie folder get their own folder, e.g. Argylle (2024) [1080p]\Argylle (2024) [1080p WEB-DL].mkv."><input type="checkbox" id="oSub" checked> Put loose movies in their own folder</label>
+      <label data-tip="Folders that hold one movie are renamed to Title (Year) [1080p], or Title (Year) UNRATED [1080p] for a special edition. Folders with several videos are left alone."><input type="checkbox" id="oFold"> Rename movie folders too</label>
+      <label data-tip="Episodes become Show - S01E02 [1080p]. Loose episodes go into Show\Season 01."><input type="checkbox" id="oTv" checked> TV episodes</label>
+      <label data-tip="Subtitles next to the movie get the new name too, keeping .bg / .en, so your media box still finds them. Off: movies with subtitles keep their old name."><input type="checkbox" id="oSubs"> Take subtitles along</label>
+      <label data-tip="Bulgarian subtitles with a different name (e.g. star_wars_bg.srt, or Subs\Bulgarian.srt) are renamed to the video's name + .bg.srt, so your media box finds them. Only files that really are Bulgarian. A name that is taken is never overwritten."><input type="checkbox" id="oMatch"> Match Bulgarian subtitle names</label>
+      <span class="tip" id="oTip" aria-live="polite"></span>
+    </div>
+    <div class="bar">
+      <button class="btn out" id="oFind" type="button">Preview</button>
+      <button class="btn" id="oApply" type="button" disabled>Rename selected</button>
+      <button class="btn out" id="oUndo" type="button" disabled>Undo last</button>
+      <label class="check"><input type="checkbox" id="oAll" checked> Select all</label>
+      <span class="count" id="oCount"></span>
+    </div>
+    <p class="hint">Clean names like <i>Title (Year) [1080p BluRay]</i> in a folder <i>Title (Year) [1080p]</i> and <i>Show - S01E02 [1080p]</i>. Nothing changes until you press Rename, and Undo puts everything back. Subtitles are only renamed when “Take subtitles along” is ticked; otherwise those movies keep their file name.</p>
+  </div>
+    <div id="oList"></div>
+  </section>
+  <section id="junkView" hidden>
+  <div class="pin2">
+    <div class="bar">
+      <button class="btn out" id="jFind" type="button">Find leftovers</button>
+      <button class="btn" id="jMove" type="button" disabled>Move selected to _Junk</button>
+      <button class="btn out" id="jUndo" type="button" disabled>Undo last</button>
+      <label class="check"><input type="checkbox" id="jAll" checked> Select all</label>
+      <span class="count" id="jCount"></span>
+    </div>
+    <p class="hint">Files that downloads leave behind: sample videos, site adverts (YTS / RARBG pictures and .txt files) and shortcuts. They are moved to the <i>_Junk</i> folder inside your movie (or TV) folder, keeping their place. Nothing is deleted, and Undo moves them back. Posters, .nfo and subtitles are never touched.</p>
+  </div>
+    <div id="jList"></div>
+  </section>
+</main>
+<dialog id="askDlg">
+  <div class="settings">
+    <h2 id="askTitle">Move extra copies?</h2>
+    <p id="askText"></p>
+    <div class="btns"><button class="btn" id="askYes" type="button">Move</button><button class="btn out" id="askNo" type="button">Cancel</button></div>
+  </div>
+</dialog>
+
+<dialog id="movieDlg">
+  <div class="movie">
+    <div class="art" id="mArt"></div>
+    <div class="body">
+      <h2 id="mTitle"></h2>
+      <div class="meta" id="mMeta"></div>
+      <p id="mText"></p>
+      <div class="facts" id="mFacts"></div>
+      <div class="facts tracks" id="mTracks"></div>
+      <div class="file" id="mFile"></div>
+      <div class="btns">
+        <button class="btn out" id="mPrev" type="button" aria-label="Previous movie">←</button>
+        <button class="btn out" id="mNext" type="button" aria-label="Next movie">→</button>
+        <button class="btn" id="mWatch" type="button"></button>
+        <button class="btn" id="mSub" type="button">Download BG subtitle</button>
+        <button class="btn desk" id="mOpen" type="button">Open folder</button>
+        <button class="btn" id="mPlay" type="button">Play movie</button>
+        <button class="btn out desk" id="mCopy" type="button">Copy file location</button>
+        <button class="btn" id="mClose" type="button">Close</button>
+      </div>
+      <div class="status" id="mStatus" role="status"></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="setDlg">
+  <form method="dialog" class="settings" id="setForm">
+    <h2>Settings</h2>
+    <label>Movie folder
+      <span class="row"><input id="fFolder" placeholder="Z:\Movies"><button class="btn out desk" id="browse" type="button">Browse</button><button class="btn out andr" id="nBrowse" type="button">Browse NAS</button></span>
+    </label>
+    <label>TV folder (optional)
+      <span class="row"><input id="fTv" placeholder="Z:\TV"><button class="btn out desk" id="browseTv" type="button">Browse</button><button class="btn out andr" id="nBrowseTv" type="button">Browse NAS</button></span>
+    </label>
+    <label class="andr">NAS user name <input id="fNasUser" autocomplete="off" autocapitalize="off"></label>
+    <label class="andr">NAS password <input id="fNasPass" type="password" autocomplete="off"></label>
+    <p class="hint andr">Write NAS folders as <code>\\NAS-address\share\folder</code>, e.g. <code>\\192.168.1.2\video\Movies</code> (the same share and folder as in a file manager like CX). Leave the user name empty for guest access. The phone must be on the home Wi-Fi.</p>
+    <label>TMDB API key <input id="fTmdb" type="password" autocomplete="off"></label>
+    <label>OpenSubtitles user name <input id="fUser" autocomplete="off"></label>
+    <label>OpenSubtitles API key <input id="fOsKey" type="password" autocomplete="off"></label>
+    <label>OpenSubtitles password <input id="fOsPass" type="password" autocomplete="off"></label>
+    <label class="check"><input id="fPlain" type="checkbox"><span>Save downloaded Bulgarian subtitles as <i>movie.srt</i> (for media boxes). If that name is taken, <i>movie.bg.srt</i> is used. Existing files are never replaced.</span></label>
+    <p class="hint andr">Keys and passwords are stored encrypted with the Android Keystore, only for this app. They are never written to a file. Leave a box empty to keep what is saved.</p>
+    <p class="hint desk">Keys and passwords are stored in Windows Credential Manager, encrypted for your Windows account. They are never written to a file. Leave a box empty to keep what is saved.</p>
+    <div class="btns">
+      <button class="btn" id="fSave" type="submit" value="save">Save</button>
+      <button class="btn out" id="fForget" type="button">Forget saved keys</button>
+      <button class="btn out" type="submit" value="cancel" formnovalidate>Cancel</button>
+    </div>
+    <div class="status" id="fStatus" role="status"></div>
+  </form>
+</dialog>
+<dialog id="nasDlg">
+  <div class="settings nas">
+    <h2 id="nTitle">Choose a folder on the NAS</h2>
+    <p class="hint" id="nPath"></p>
+    <div class="btns"><button class="btn out" id="nUp" type="button">Up</button><button class="btn" id="nUse" type="button">Use this folder</button></div>
+    <p class="hint" id="nStatus"></p>
+    <div id="nList" class="nlist"></div>
+    <label>Or type the NAS address <span class="row"><input id="nAddr" placeholder="192.168.1.2" inputmode="decimal" autocapitalize="off"><button class="btn out" id="nGo" type="button">Open</button></span></label>
+    <div class="btns"><button class="btn out" id="nClose" type="button">Cancel</button></div>
+  </div>
+</dialog>
+<dialog id="helpDlg">
+  <div class="settings help">
+    <h2>How to use</h2>
+    <p class="hint" id="ver"></p>
+    <p><b>Library</b> shows each movie once (the best copy) and each TV series once (all its episodes). Click a poster for details.</p>
+    <p><b>Filters</b> can be combined: Movies or TV, genre, watched, and one extra filter. <b>New</b> means added in the last 14 days; these cards have a NEW badge.</p>
+    <p><b>Genre</b>, <b>release date</b> and <b>length</b> come from TMDB. They fill in while “Loading details” counts up; the first time this takes a few minutes, later it is instant.</p>
+    <p><b>Surprise me</b> picks a random movie you have not watched from what is shown.</p>
+    <p><b>Badges:</b> 4K, HDR, BG audio (Bulgarian audio in the name), BG subs (Bulgarian subtitle next to the file), copies (more versions of the same movie).</p>
+    <p><b>In the details window:</b> ← → move between movies, Mark watched, Download BG subtitle (saved as <i>movie.bg.srt</i>, or <i>movie.srt</i> if chosen in Settings; existing subtitles are never touched), Open folder, Play, Copy file location.</p>
+    <p><b>Duplicates</b> lists copies of the same movie (same title and year). The best copy is ticked as Keep; change it if you like. A warning shows when a copy you move has Bulgarian audio and the kept one does not. Extra copies go to <i>_Duplicates</i>; Undo moves them back.</p>
+    <p><b>Inside .mkv files</b> the app reads the audio and subtitle tracks, so built-in Bulgarian audio or subtitles get a badge too (“BG subs in file”). The details window lists the tracks: language, format (AC3, DTS, PGS…), channels (5.1), default and forced. Hover the list to see every track.</p>
+    <p><b>TV series:</b> episodes like <i>Show.S01E02</i> are found in your movie folder and in the optional TV folder (Settings).</p>
+    <p><b>Organize</b> gives files clean names: <i>Title (Year) [1080p BluRay]</i> (source, HDR and BG Audio are kept in the name, so Duplicates can still pick the best copy), folders become <i>Title (Year) [1080p]</i>. Editions such as UNRATED, Extended or Director's Cut go in both, taken from the file or the folder name: <i>Title (Year) UNRATED [1080p BluRay]</i>. movies lying loose in the movie folder get their own folder, and TV episodes become <i>Show - S01E02 [1080p]</i> (loose ones go to <i>Show\Season 01</i>). Press Preview, untick anything you want to leave, then Rename. Undo puts the last batch back. A name that is already taken is never overwritten; that file is listed under “Left as they are”. <b>Match Bulgarian subtitle names</b> renames Bulgarian subtitles with other names (also in a <i>Subs</i> folder) to <i>video.bg.srt</i>.</p>
+    <p><b>Clean up</b> finds sample videos, download-site adverts and shortcuts and moves them to <i>_Junk</i>. Undo moves them back.</p>
+    <p><b>Style:</b> the banner buttons switch between two looks, Classic and Archive, each in light and dark mode.</p>
+    <p class="andr"><b>On the phone</b> the app reads the NAS over Wi-Fi: library, posters, watched marks, audio and subtitle tracks inside .mkv files, and <b>Download BG subtitle</b> (saved as a new file next to the movie on the NAS; existing files are never replaced, so the NAS share must allow writing). <b>Play</b> opens the movie in VLC (VLC asks for the NAS password the first time and can remember it). <b>Duplicates</b>, <b>Organize</b> and <b>Clean up</b> work on the NAS too: files are only renamed or moved (into <i>_Duplicates</i> / <i>_Junk</i>), never deleted or overwritten, and Undo puts them back. Over Wi-Fi a preview takes a little longer.</p>
+    <p class="hint">Nothing is ever deleted. Duplicates and Clean up only move files, Organize only renames, all with Undo (the last 20 steps). Keys are kept in Windows Credential Manager.</p>
+    <p class="hint"><b>About.</b> Free and open source (MIT licence): <code>github.com/VST007/nas-video-organizer</code>. This product uses the TMDB API but is not endorsed or certified by TMDB. Movie information and posters: The Movie Database (themoviedb.org). Subtitles: OpenSubtitles.com. You use your own free TMDB and OpenSubtitles keys.</p>
+    <div class="btns"><button class="btn" id="helpClose" type="button">Close</button></div>
+  </div>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

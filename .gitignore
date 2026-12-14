@@ -1,0 +1,3 @@
+target/
+src-tauri/gen/android/
+node_modules/
