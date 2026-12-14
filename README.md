@@ -2,8 +2,6 @@
 
 Browse and tidy the movie and TV library on your NAS, from Windows or straight from an Android phone (no PC or media server needed).
 
-**Български:** [по-долу](#български)
-
 ## What it does
 - **Library:** every movie and TV series once, with TMDB posters, ratings, genres. Search, filters (watched, new, 4K, Bulgarian audio/subtitles…), sort, *Surprise me*.
 - **Watched marks**, shared between the Windows app and the phone (a small file in your movie folder).
@@ -40,14 +38,3 @@ This product uses the TMDB API but is not endorsed or certified by TMDB. Subtitl
 
 Hobby project, provided as is (MIT licence). Issues and ideas are welcome, but answers may be slow.
 
----
-
-## Български
-Преглед и подреждане на филмите и сериалите на вашия NAS – от Windows или директно от Android телефон (без компютър и без медиа сървър).
-
-- **Библиотека** с постери и оценки от TMDB, търсене, филтри, сортиране, отметки „гледан“ (общи за телефона и Windows).
-- **Български субтитри** с едно натискане от OpenSubtitles; показва и аудио/субтитрите вътре в `.mkv`.
-- **Дубликати**, **Подреждане** (имена `Заглавие (Година) [1080p]`), **Почистване** на рекламни и sample файлове.
-- **Нищо не се изтрива и не се презаписва** – файловете само се преименуват/местят и всичко може да се върне с Undo.
-
-Изтеглете `video-organizer.exe` (Windows) или `VideoOrganizer.apk` (Android) от [Releases](../../releases). В **Settings** въведете безплатни ключове от TMDB и OpenSubtitles.com и изберете папката с филмите (на телефона: **Browse NAS**). Интерфейсът засега е на английски.
