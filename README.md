@@ -23,6 +23,10 @@ Four looks: Classic and Archive, each dark and light.
 
 ![Classic and Archive looks, dark and light](docs/looks.jpg)
 
+On an Android phone, reading the NAS directly over Wi-Fi:
+
+<img src="docs/phone.jpg" alt="Android app, dark and light" width="560">
+
 Organize (clean names, preview first) and Duplicates (keep the best copy, move the rest):
 
 ![Organize](docs/organize.png)
