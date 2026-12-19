@@ -123,7 +123,7 @@ jobs:
         if: github.repository == 'VST007/nas-video-organizer'
         env:
           HAS_KEY: ${{ secrets.ANDROID_KEYSTORE != '' }}
-          PUBLISHED_CERT: "unknown"
+          PUBLISHED_CERT: "6d090a753a4407067028c01993a42285fea9f5a90e8c8ebb7e15fe379b62b3b1"
           PUBLISHED_CODE: "1031"
         run: |
           bt=$ANDROID_HOME/build-tools/35.0.0
