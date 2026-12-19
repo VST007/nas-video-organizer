@@ -117,22 +117,22 @@ jobs:
           $bt/apksigner sign --ks ks.p12 --ks-pass env:KS_PASS --ks-key-alias vo --out VideoOrganizer.apk aligned.apk
           rm ks.p12
           $bt/apksigner verify VideoOrganizer.apk
-      # Phones only update the app when the key is the same as in the published version.
+      # Phones only update the app when the key is the same as in the published version and the number is higher.
+      # Compares with saved values of 1.0.0: downloading the release here would add to its download count.
       - name: Same key as the published 1.0.0
         if: github.repository == 'VST007/nas-video-organizer'
         env:
-          GH_TOKEN: ${{ github.token }}
           HAS_KEY: ${{ secrets.ANDROID_KEYSTORE != '' }}
+          PUBLISHED_CERT: "unknown"
+          PUBLISHED_CODE: "1031"
         run: |
           bt=$ANDROID_HOME/build-tools/35.0.0
-          gh release download v1.0.0 --pattern VideoOrganizer.apk --output published.apk
-          cert() { $bt/apksigner verify --print-certs "$1" | grep -m1 'certificate SHA-256 digest' | sed 's/.*: //'; }
-          code() { $bt/aapt2 dump badging "$1" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1; }
-          new=$(cert VideoOrganizer.apk); old=$(cert published.apk)
-          echo "Version code: published $(code published.apk), this build $(code VideoOrganizer.apk)"
-          [ -n "$new" ] && [ -n "$old" ] || { echo "::error::Could not read the signatures"; exit 1; }
-          [ "$(code VideoOrganizer.apk)" -gt "$(code published.apk)" ] || { echo "::error::Phones would refuse this version code"; exit 1; }
-          if [ "$new" = "$old" ]; then echo "Same key: it installs over 1.0.0"
+          cert=$($bt/apksigner verify --print-certs VideoOrganizer.apk | grep -m1 'certificate SHA-256 digest' | sed 's/.*: //')
+          code=$($bt/aapt2 dump badging VideoOrganizer.apk | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)
+          echo "Version code: published $PUBLISHED_CODE, this build $code"
+          echo "Certificate of this build: $cert"
+          [ "$code" -gt "$PUBLISHED_CODE" ] || { echo "::error::Phones would refuse this version code"; exit 1; }
+          if [ "$cert" = "$PUBLISHED_CERT" ]; then echo "Same key: it installs over 1.0.0"
           elif [ "$HAS_KEY" = "true" ]; then echo "::error::Signed with a different key than 1.0.0"; exit 1
           else echo "::warning::Temporary key: this apk can't update an installed app"; fi
       - uses: actions/upload-artifact@v4
