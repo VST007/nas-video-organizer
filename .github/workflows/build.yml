@@ -1,18 +1,27 @@
 name: Build Windows exe and Android apk
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Make a draft release (only on main, needs the signing secrets)"
+        type: boolean
+        default: false
   push:
     branches: [main]
-# Releases are published from the maintainer's signed builds, so this workflow never attaches files to a release.
+    paths-ignore: ['**.md', 'docs/**']
+# Test builds: run this on any branch, the files are under Artifacts.
+# Releases: run it on main with "release" ticked. That makes a DRAFT, and nobody sees it until "Publish release" is pressed.
 permissions:
-  contents: write
-env:
-  VO_BUILD: ${{ github.run_number }}
+  contents: read
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      # Starts at 100: 1.0.0 was build 31 of an older repo, and Android only accepts higher numbers.
+      - name: Build number
+        shell: bash
+        run: echo "VO_BUILD=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Test core
@@ -30,6 +39,10 @@ jobs:
       NDK_VERSION: 27.2.12479018
     steps:
       - uses: actions/checkout@v4
+      # Starts at 100: 1.0.0 was build 31 of an older repo, and Android only accepts higher numbers.
+      - name: Build number
+        shell: bash
+        run: echo "VO_BUILD=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -54,7 +67,7 @@ jobs:
           import json, os
           p = 'src-tauri/tauri.conf.json'
           c = json.load(open(p))
-          c.setdefault('bundle', {}).setdefault('android', {})['versionCode'] = 1000 + int(os.environ['GITHUB_RUN_NUMBER'])
+          c.setdefault('bundle', {}).setdefault('android', {})['versionCode'] = 1000 + int(os.environ['VO_BUILD'])
           json.dump(c, open(p, 'w'), indent=2)
           PY
       - name: Generate Android project and add the NAS plugin
@@ -82,7 +95,11 @@ jobs:
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE }}
           KS_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          RELEASE: ${{ inputs.release }}
         run: |
+          if [ "$RELEASE" = "true" ] && [ -z "$KS_B64" ]; then
+            echo "::error::A release needs the secrets ANDROID_KEYSTORE and ANDROID_KEY_PASSWORD"; exit 1
+          fi
           apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*release*.apk' | head -1)
           echo "Built: $apk"
           bt=$ANDROID_HOME/build-tools/35.0.0
@@ -90,7 +107,6 @@ jobs:
             # keep only the characters a generated password has (drops spaces, line breaks, invisible characters from copying)
             KS_PASS=$(printf '%s' "$KS_PASS" | LC_ALL=C tr -cd 'A-Za-z0-9_-')
             export KS_PASS
-            echo "Password length after clean-up: ${#KS_PASS} (should be 24)"
             echo "$KS_B64" | tr -d ' \r\n' | base64 -d > ks.p12
           else
             echo "::warning::No ANDROID_KEYSTORE secret: signing with a temporary key. Updates will need an uninstall first."
@@ -101,7 +117,46 @@ jobs:
           $bt/apksigner sign --ks ks.p12 --ks-pass env:KS_PASS --ks-key-alias vo --out VideoOrganizer.apk aligned.apk
           rm ks.p12
           $bt/apksigner verify VideoOrganizer.apk
+      # Phones only update the app when the key is the same as in the published version.
+      - name: Same key as the published 1.0.0
+        if: github.repository == 'VST007/nas-video-organizer'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_KEY: ${{ secrets.ANDROID_KEYSTORE != '' }}
+        run: |
+          bt=$ANDROID_HOME/build-tools/35.0.0
+          gh release download v1.0.0 --pattern VideoOrganizer.apk --output published.apk
+          cert() { $bt/apksigner verify --print-certs "$1" | grep -m1 'certificate SHA-256 digest' | sed 's/.*: //'; }
+          code() { $bt/aapt2 dump badging "$1" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1; }
+          new=$(cert VideoOrganizer.apk); old=$(cert published.apk)
+          echo "Version code: published $(code published.apk), this build $(code VideoOrganizer.apk)"
+          [ -n "$new" ] && [ -n "$old" ] || { echo "::error::Could not read the signatures"; exit 1; }
+          [ "$(code VideoOrganizer.apk)" -gt "$(code published.apk)" ] || { echo "::error::Phones would refuse this version code"; exit 1; }
+          if [ "$new" = "$old" ]; then echo "Same key: it installs over 1.0.0"
+          elif [ "$HAS_KEY" = "true" ]; then echo "::error::Signed with a different key than 1.0.0"; exit 1
+          else echo "::warning::Temporary key: this apk can't update an installed app"; fi
       - uses: actions/upload-artifact@v4
         with:
           name: VideoOrganizer-apk
           path: VideoOrganizer.apk
+
+  release:
+    if: inputs.release && github.ref == 'refs/heads/main'
+    needs: [build, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('src-tauri/tauri.conf.json'))['version'])")
+          if gh release view "v$version" > /dev/null 2>&1; then echo "::error::v$version exists already: raise the version first"; exit 1; fi
+          gh release create "v$version" dist/video-organizer.exe dist/VideoOrganizer.apk --draft \
+            --target "$GITHUB_SHA" --title "NAS Video Organizer $version" --generate-notes
